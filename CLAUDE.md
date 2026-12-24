@@ -338,7 +338,7 @@ Workers cannot compile modules per request the way the template's asset server d
 | `push.yml` | push to any branch | `setup` -> (`lint` / `test`) -> `build` |
 | `deploy.yml` | push to `develop` / `main` | `lint` / `test` -> `npm run deploy-development` / `deploy-production` |
 | `automation-release-pr.yml` | push to `develop` | opens the `develop` -> `main` release PR and keeps its body listing the unreleased PRs and their authors |
-| `automation-release-note.yml` | push to `main` | cuts a `v{YYYY.MM.DD}-{n}` tag and uses the release PR's body as the release note |
+| `automation-release-note.yml` | push to `main` | cuts a `v{YYYY.MM.DD}-{n}` tag and uses the release PR's body as the release note, with each PR's title added after its number |
 
 The `lint` job runs `format`, `stylelint`, `lint`, `typecheck` in that order.
 

@@ -24,7 +24,7 @@
     "upgrade-check": "npx npm-check-updates"
   },
   "dependencies": {
-    "@inumberx/cloudflare-workers-basic-auth": "^1.0.1",
+    "@inumberx/cloudflare-workers-basic-auth": "^1.0.2",
     "keen-slider": "6.8.6",
     "remix": "^3.2.0"
   },

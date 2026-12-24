@@ -3,10 +3,9 @@
 // Hovering any of the card's own links (title, description, thumbnail — not a tag)
 // recolors the title and zooms the image. develop marked those links with a
 // class; here the card and the links' wrappers carry data attributes, and the
-// hover rule sits in the recipe of the element it changes. It cannot sit in the
-// card's recipe: every css(...) gets its own sublayer, ordered by first render,
-// so the card's — rendered first — would lose to the title's own `color`
-// whatever its specificity.
+// hover rule sits in the recipe of the element it changes. Keeping it
+// there merges it into one css(...) with the title's own `color`, so the order
+// of first render never decides between them.
 import { MEDIA_QUERY } from '../../styles/public/media-query.ts'
 import { getLineClamp, getTransition, type StyleRecipe } from '../../styles/public/mixins.ts'
 import { fontCaption, fontMediumBold } from '../../styles/public/tokens.ts'

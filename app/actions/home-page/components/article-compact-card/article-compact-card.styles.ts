@@ -3,8 +3,9 @@
 // The hover works as in article-card.styles.ts: the card and its links'
 // wrappers carry data attributes, and each rule sits in the recipe of the
 // element it changes. develop also used `:has()` to trim the title's padding
-// when a description or tags were present; the component knows that when it
-// renders, so it picks the modifier recipes instead.
+// when a description or tags were present. The component knows about the
+// description when it renders, so it picks a modifier recipe instead; the tags
+// sit in a row of their own under the thumbnail, so they trim nothing.
 import { MEDIA_QUERY } from '../../../../ui/styles/public/media-query.ts'
 import {
   getClampPx,

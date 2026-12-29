@@ -24,7 +24,7 @@ export const articleCompactCard: StyleRecipe = {
   blockSize: '100%',
   borderRadius: '12px',
   display: 'grid',
-  gridTemplateAreas: '"thumbnail description" "thumbnail title" "thumbnail tags"',
+  gridTemplateAreas: '"thumbnail description" "thumbnail title" "tags tags"',
   gridTemplateColumns: 'auto 1fr',
   gridTemplateRows: 'auto 1fr auto',
   overflow: 'hidden',
@@ -49,9 +49,9 @@ export const articleCompactCardDescription_text: StyleRecipe = {
   ...getLineClamp(2),
 }
 
+/** A row of its own under the thumbnail and the text, across the whole card. */
 export const articleCompactCardTags: StyleRecipe = {
   gridArea: 'tags',
-  marginBlockStart: '8px',
   paddingBlockEnd: '12px',
   paddingInline: '12px',
 }
@@ -107,11 +107,6 @@ export const articleCompactCardTitle_container: StyleRecipe = {
 /** Closer to the description above it. */
 export const articleCompactCardTitle_container__afterDescription: StyleRecipe = {
   paddingBlockStart: '4px',
-}
-
-/** The tags below bring their own spacing. */
-export const articleCompactCardTitle_container__beforeTags: StyleRecipe = {
-  paddingBlockEnd: 0,
 }
 
 export const articleCompactCardTitle_text: StyleRecipe = {

@@ -46,21 +46,27 @@ describe('ArticleCompactCard', () => {
     assert.match(html, /<img src="\/static\/img\/img-empty-16-9\.avif(?:\?[^"]*)?" alt=""/)
   })
 
-  it("trims the title's padding next to a description and above tags", async () => {
+  it("trims the title's padding next to a description", async () => {
     const plain = await renderToString(<ArticleCompactCard url="/a" title={{ text: 'A' }} />)
     const full = await renderToString(
+      <ArticleCompactCard url="/a" title={{ text: 'A' }} description={{ text: 'd' }} />
+    )
+
+    assert.doesNotMatch(plain, /padding-block-start: 4px/)
+    assert.match(full, /padding-block-start: 4px/)
+  })
+
+  it('puts the tags in a row of their own, under the thumbnail and the title', async () => {
+    const html = await renderToString(
       <ArticleCompactCard
         url="/a"
         title={{ text: 'A' }}
-        description={{ text: 'd' }}
         tags={[{ url: '/drinks?drink=1', children: 'ビール' }]}
       />
     )
 
-    assert.doesNotMatch(plain, /padding-block-start: 4px/)
-    assert.doesNotMatch(plain, /padding-block-end: 0/)
-    assert.match(full, /padding-block-start: 4px/)
-    assert.match(full, /padding-block-end: 0/)
+    assert.match(html, /grid-template-areas: "thumbnail description" "thumbnail title" "tags tags"/)
+    assert.doesNotMatch(html, /padding-block-end: 0/)
   })
 
   it('recolors the title and zooms the image while one of its links is hovered', async () => {

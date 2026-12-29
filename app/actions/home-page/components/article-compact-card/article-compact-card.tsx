@@ -14,7 +14,7 @@ export type * from './article-compact-card.types.ts'
 /** Shown when a drink has no thumbnail. */
 const EMPTY_THUMBNAIL = '/static/img/img-empty-16-9.avif'
 
-/** A drink as a row: the thumbnail on the left, the date, title and tags beside it. */
+/** A drink as a row: the thumbnail on the left, the date and title beside it, the tags below both. */
 export function ArticleCompactCard(handle: Handle<ArticleCompactCardProps>) {
   return () => {
     const {
@@ -42,7 +42,6 @@ export function ArticleCompactCard(handle: Handle<ArticleCompactCardProps>) {
             styleOverrides={{
               ...styles.articleCompactCardTitle_container,
               ...(description ? styles.articleCompactCardTitle_container__afterDescription : null),
-              ...(hasTags ? styles.articleCompactCardTitle_container__beforeTags : null),
             }}
           >
             <span mix={css(styles.articleCompactCardTitle_text)}>{title.text}</span>

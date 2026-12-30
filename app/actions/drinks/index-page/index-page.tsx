@@ -24,9 +24,11 @@ export type IndexPageProps = IndexPageData & {
 // develop's locales/<lang>/pages/SG20_100.json. The pagination labels are
 // new: develop wrote 「前のページへ」 in both languages. So is the error
 // description, which replaces develop's 「エラーメッセージ：」 and the API's own
-// words after it.
+// words after it. The page's meta description is new too.
 const MESSAGES = defineMessages({
   ja: {
+    metaDescription:
+      'これまでに飲んだお酒の一覧です。日本酒、ビール、ウィスキー、ジンなどを、種類・味わい・飲みやすさやキーワードで探せます。',
     reset: '検索条件をリセット',
     keywordTitle: 'キーワード',
     keywordPlaceholder: 'キーワードを入力してください',
@@ -47,6 +49,8 @@ const MESSAGES = defineMessages({
     nextPage: '次のページへ',
   },
   en: {
+    metaDescription:
+      "Browse the drinks I've enjoyed, from sake and beer to whiskey and gin, and search them by category, taste, drinkability or keyword.",
     reset: 'Reset search conditions',
     keywordTitle: 'Keyword',
     keywordPlaceholder: 'Enter keyword',
@@ -79,7 +83,12 @@ export function IndexPage(handle: Handle<IndexPageProps>) {
     const vocabularies = toSearchVocabularies({ categories, tagGroups })
 
     return (
-      <Document lang={lang} url={url} meta={{ title }} hasClientEntries>
+      <Document
+        lang={lang}
+        url={url}
+        meta={{ title, description: messages.metaDescription }}
+        hasClientEntries
+      >
         <LayoutPublic lang={lang} url={url}>
           <LayoutPageWrapper>
             <PageTitle title={title} color="primary" isWrap />

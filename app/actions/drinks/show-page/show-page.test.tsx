@@ -52,6 +52,10 @@ describe('drink page', () => {
 
     assert.equal(response.status, 200)
     assert.match(html, /<title>久保田 \|/)
+    for (const name of ['name="description"', 'property="og:description"']) {
+      assert.ok(html.includes(`<meta ${name} content="「久保田」（日本酒）の紹介です。製造元は`))
+    }
+    assert.match(html, /<meta property="og:type" content="article"/)
     assert.match(html, /<meta property="og:image" content="https:\/\/example\.com\/kubota\.webp"/)
     assert.match(html, /<h1[^>]*><span[^>]*>久保田<\/span><\/h1>/)
     assert.match(html, /<dt[^>]*>種類<\/dt><dd[^>]*>日本酒<\/dd>/)

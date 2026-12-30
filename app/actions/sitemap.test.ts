@@ -38,26 +38,73 @@ describe('sitemap.xml', () => {
     assert.deepEqual(
       queries.map((query) => [query.get('_lang'), query.get('cnt')]),
       [
-        ['ja', '-1'],
-        ['en', '-1'],
+        ['ja', '0'],
+        ['en', '0'],
       ]
     )
   })
 
-  it('leaves out <lastmod> without a deploy time, and escapes each URL', () => {
-    const entry = { path: '/drinks/a&b', priority: 0.5, changefreq: 'weekly' as const }
+  it('names both languages of a page that has them, and none for a drink in one', async (t) => {
+    mockKuroco(t, {
+      '/drinks': byLang({
+        ja: drinksFixture([drinkFixture(), drinkFixture({ topics_id: 7, slug: '' })]),
+        // The same drink under another slug: the topics_id pairs them.
+        en: drinksFixture([drinkFixture({ slug: 'kubota-en' })]),
+      }),
+    })
+    const xml = await (await get()).text()
+    const alternatesOf = (path: string) => {
+      const url = xml.split('<url>').find((part) => part.includes(`<loc>${SITE_URL}${path}</loc>`))
+      return [
+        ...url!.matchAll(/<xhtml:link rel="alternate" hreflang="([^"]*)" href="([^"]*)"\/>/g),
+      ].map(([, lang, href]) => `${lang} ${href!.slice(SITE_URL.length)}`)
+    }
 
-    assert.doesNotMatch(toSitemapXml([entry], undefined), /lastmod/)
-    assert.match(
-      toSitemapXml([entry], '2026-10-20T00:00:00Z'),
-      /<lastmod>2026-10-20T00:00:00Z<\/lastmod>/
-    )
-    assert.match(toSitemapXml([entry], undefined), /<loc>[^<]*\/drinks\/a&amp;b<\/loc>/)
-    // The schema's sequence: loc, lastmod, changefreq, priority.
-    const order = [...toSitemapXml([entry], 'x').matchAll(/<(loc|lastmod|changefreq|priority)>/g)]
+    assert.match(xml, /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/)
+    for (const [ja, en] of [
+      ['/', '/en'],
+      ['/drinks', '/en/drinks'],
+      ['/drinks/kubota', '/en/drinks/kubota-en'],
+    ] as const) {
+      const expected = [`ja ${ja}`, `x-default ${ja}`, `en ${en}`]
+      assert.deepEqual(alternatesOf(ja), expected)
+      assert.deepEqual(alternatesOf(en), expected)
+    }
+    assert.deepEqual(alternatesOf('/drinks/7'), [])
+  })
+
+  it("dates a drink by its last edit, and leaves out a date it doesn't have", async (t) => {
+    mockKuroco(t, {
+      '/drinks': drinksFixture([
+        drinkFixture({ update_ymdhi: '2026-12-29T09:43:26+09:00' }),
+        drinkFixture({ topics_id: 7, slug: '', update_ymdhi: '' }),
+      ]),
+    })
+    const urls = (await (await get()).text()).split('<url>')
+    const urlOf = (path: string) => urls.find((url) => url.includes(`${path}</loc>`))!
+
+    assert.match(urlOf('/drinks/kubota'), /<lastmod>2026-12-29T09:43:26\+09:00<\/lastmod>/)
+    assert.doesNotMatch(urlOf('/drinks/7'), /lastmod/)
+  })
+
+  it("escapes each URL, and keeps the schema's order", () => {
+    const xml = toSitemapXml([
+      {
+        path: '/drinks/a&b',
+        priority: 0.5,
+        changefreq: 'weekly',
+        lastmod: '2026-10-20T00:00:00Z',
+        langPaths: { ja: '/drinks/a&b', en: '/en/drinks/a&b' },
+      },
+    ])
+
+    assert.match(xml, /<loc>[^<]*\/drinks\/a&amp;b<\/loc>/)
+    assert.match(xml, /hreflang="en" href="[^"]*\/en\/drinks\/a&amp;b"/)
+    // The schema's sequence: loc, lastmod, changefreq, priority, then other namespaces.
+    const order = [...xml.matchAll(/<(loc|lastmod|changefreq|priority|xhtml:link)[ >]/g)]
     assert.deepEqual(
       order.map(([, name]) => name),
-      ['loc', 'lastmod', 'changefreq', 'priority']
+      ['loc', 'lastmod', 'changefreq', 'priority', 'xhtml:link', 'xhtml:link', 'xhtml:link']
     )
   })
 

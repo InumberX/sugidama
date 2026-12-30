@@ -35,6 +35,18 @@ describe('drinks index page', () => {
     assert.deepEqual(params.getAll('tag_id'), ['11', '21'])
   })
 
+  it('has a description of its own in each language', async (t) => {
+    mockKuroco(t)
+
+    for (const [path, description] of [
+      ['/drinks', 'これまでに飲んだお酒の一覧です。'],
+      ['/en/drinks', 'Browse the drinks'],
+    ]) {
+      const html = await (await get(path!)).text()
+      assert.ok(html.includes(`<meta name="description" content="${description}`))
+    }
+  })
+
   it('searches the English text under /en', async (t) => {
     const fetch = mockKuroco(t)
     const response = await get('/en/drinks?keyword=dry')

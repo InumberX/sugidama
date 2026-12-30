@@ -17,6 +17,7 @@ import { BaseArticle, hasArticleSlider } from './components/base-article/base-ar
 import type { BaseArticleProps } from './components/base-article/base-article.types.ts'
 import { CardRow } from './components/card-row/card-row.tsx'
 import type { ShowPageData } from './show-page.data.ts'
+import { toMetaDescription } from './show-page.meta.ts'
 import * as styles from './show-page.styles.ts'
 
 export type ShowPageProps = ShowPageData & {
@@ -71,6 +72,8 @@ export function ShowPage(handle: Handle<ShowPageProps>) {
         url={url}
         meta={{
           title: article.title,
+          description: toMetaDescription({ drink, category, lang }),
+          ogType: 'article',
           ogImage: drink.thumbnail ? drink.thumbnail.url : undefined,
           // One URL per drink, the one the cards link to: the slug, else the
           // topics_id. /drinks/123 for a drink with a slug, or the slug
